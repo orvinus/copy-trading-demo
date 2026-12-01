@@ -578,7 +578,7 @@ const HINTS = {
   'client:connect':  'Pick a broker and type a <b>made-up</b> login. Notice the symbol mapping box (e.g. XAUUSD becomes GOLD on XM). Add 2 accounts, then press <b>Connect & start copying</b>.',
   'client:provision':'The platform starts an MT5 terminal for each account on the London server. No VPS needed.',
   'client:dashboard':'This is what your client sees. If it says <b>Waiting for approval</b>, press the button to approve it in the admin panel, then come back.',
-  'admin:overview':  'This is <b>your</b> control room. Use the panel at the bottom right to make a bot trade, then watch the numbers and the copy log update.',
+  'admin:overview':  'This is <b>your</b> control room and the bots are trading live. Press <b>Open BUY</b> in the panel at the bottom right, then open <b>Copy log</b> to see it reach every client in milliseconds. Switch to <b>Client website</b> at the top to see what your clients see.',
   'admin:copylog':   'Every action a master takes and how fast it reached each client account. <b>Click any entry</b> to see every account with its delay.',
   'admin:alerts':    'Problems arrive on Telegram at once. Try <b>News spike</b> or <b>Disconnect one</b> in the panel to create alerts.',
   'admin:masters':   'Your 5 masters. Press <b>Test BUY</b> on any of them and every follower gets the trade in milliseconds.',
@@ -1015,11 +1015,13 @@ function seedTrades(){
   quiet('m1','BUY'); quiet('m2','BUY'); quiet('m4','SELL'); quiet('m5','BUY');
 }
 seedTrades();
-S.welcome = true;
+// open straight into the live dashboard (no pop-up). Optional: ?view=client opens the client website.
+S.welcome = false;
+const qs = new URLSearchParams(location.search);
+if(qs.get('view')==='client'){ S.view='client'; S.step='landing'; } else { S.view='admin'; S.page='overview'; }
 if(window.innerWidth<800) S.presMin = true;
 render();
-document.getElementById('welc').innerHTML = welcomeHTML();
-setTimeout(()=>{ if(!S.auto) toggleAuto(); }, 1500);
+setTimeout(()=>{ if(!S.auto) toggleAuto(); }, 1200);
 </script>
 </body>
 </html>
