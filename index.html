@@ -159,6 +159,48 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--card2)}
 .tg .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#fff;font-weight:700}
 .tg .av{width:30px;height:30px;border-radius:50%;background:#2b5278;display:flex;align-items:center;justify-content:center;font-size:12px}
 .empty{padding:30px;text-align:center;color:var(--ink3)}
+
+/* self-guided */
+.hint{display:flex;align-items:center;gap:12px;background:var(--blue-t);border-bottom:1px solid rgba(76,141,255,.3);padding:9px 20px;font-size:13px;color:var(--ink)}
+.hint .hi{font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:var(--blue);flex:none}
+.hint .x{margin-left:auto;background:none;border:0;color:var(--ink2);font-size:18px;line-height:1;flex:none}
+.wel-bg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.wel{background:#111113;border:1px solid var(--line2);border-radius:18px;padding:26px;max-width:620px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.wel-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wel-opts button{text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:14px;color:var(--ink)}
+.wel-opts button:hover{border-color:var(--green);background:var(--green-t)}
+.wel-opts b{display:block;font-size:14.5px;margin-bottom:4px}
+.wel-opts span{font-size:12.5px;color:var(--ink2);line-height:1.4}
+.helpbtn{background:none;border:1px solid var(--line2);color:var(--ink2);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700}
+
+/* phones and small screens */
+@media (max-width: 900px){
+  .g3,.g4,.g5,.g6{grid-template-columns:1fr 1fr}
+  .g2{grid-template-columns:1fr}
+  .grid[style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  .hero{grid-template-columns:1fr;gap:20px;padding:16px 0}
+  .hero h1{font-size:30px}
+  .admin{grid-template-columns:1fr}
+  .side{display:flex;overflow-x:auto;gap:4px;padding:8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0}
+  .side .grp{display:none}
+  .side button{width:auto;white-space:nowrap;flex:none}
+  .main{padding:16px 14px 140px}
+  .card{overflow-x:auto}
+  table{min-width:560px}
+  .top{flex-wrap:wrap;gap:10px;padding:10px 14px}
+  .switch{margin-left:0}
+  .ticker{margin-left:0;width:100%;justify-content:space-between}
+  .wrap{padding:16px 14px 140px}
+  .steps{flex-wrap:wrap} .steps div{flex:1 1 40%}
+  .pres{right:10px;left:10px;bottom:10px;width:auto}
+  .wel-opts{grid-template-columns:1fr}
+  h1{font-size:22px}
+  .demo-banner{padding:6px 14px}
+}
+@media (max-width: 520px){
+  .g3,.g4,.g5,.g6{grid-template-columns:1fr}
+  .kpi .v{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -264,6 +306,7 @@ const acctEquity = a => a.balance + acctFloating(a);
 
 // ---------- toasts ----------
 function toast(msg, kind=''){
+  if(S.autoCall) return;
   const el = document.createElement('div'); el.className='toast '+kind; el.innerHTML=msg;
   document.getElementById('toasts').appendChild(el); setTimeout(()=>el.remove(), 3800);
 }
@@ -427,12 +470,15 @@ function toggleAuto(){
       const m = pick(MASTERS);
       const list = masterPos[m.id];
       const r = Math.random();
-      if(!list.length || r<0.25) masterOpen(m.id, Math.random()<0.6?'BUY':'SELL');
-      else if(r<0.6) masterTrail(m.id,{quiet:true});
-      else if(r<0.75) masterPartial(m.id);
-      else masterClose(m.id);
+      S.autoCall = true;
+      try{
+        if(!list.length || r<0.25) masterOpen(m.id, Math.random()<0.6?'BUY':'SELL');
+        else if(r<0.6) masterTrail(m.id,{quiet:true});
+        else if(r<0.75) masterPartial(m.id);
+        else masterClose(m.id);
+      } finally { S.autoCall = false; }
     }, 4200);
-    toast('Auto trading ON: bots trade every few seconds.');
+    if(!S.welcome) toast('Auto trading ON: bots trade every few seconds.');
   } else { clearInterval(autoIv); toast('Auto trading OFF.'); }
   render();
 }
@@ -456,7 +502,7 @@ setInterval(()=>{
 // ---------- actions ----------
 function go(view){ S.view=view; render(); window.scrollTo(0,0); }
 function step(s){ S.step=s; render(); window.scrollTo(0,0); }
-function page(p){ S.page=p; S.logOpen=null; render(); document.querySelector('.main') && (document.querySelector('.main').scrollTop=0); }
+function page(p){ S.page=p; S.logOpen=null; render(); document.querySelector('.main') && (document.querySelector('.main').scrollTop=0); window.scrollTo(0,0); }
 function setF(k,v){ S.form[k]=v; }
 function selBroker(b){ S.form.broker=b; S.form.server=BROKERS[b].server; render(); }
 function doSignup(){
@@ -522,13 +568,63 @@ function demoClientLogin(){
 
 // ---------- render ----------
 const app = document.getElementById('app');
-app.innerHTML = '<div id="topc"></div><div id="content"></div><div id="presc"></div>';
+app.innerHTML = '<div id="topc"></div><div id="hintc"></div><div id="content"></div><div id="presc"></div><div id="welc"></div>';
+
+// ---------- self-guided help ----------
+const HINTS = {
+  'client:landing':  'You are on the <b>client website</b>. Press <b>Get started</b> to sign up like one of your clients would, or <b>Log in</b> to see an existing client\'s dashboard.',
+  'client:signup':   'Type <b>any</b> name, mobile and password. This is a demo, so nothing is saved.',
+  'client:plans':    'Pick a plan. Each plan copies one of your master accounts and its bot.',
+  'client:connect':  'Pick a broker and type a <b>made-up</b> login. Notice the symbol mapping box (e.g. XAUUSD becomes GOLD on XM). Add 2 accounts, then press <b>Connect & start copying</b>.',
+  'client:provision':'The platform starts an MT5 terminal for each account on the London server. No VPS needed.',
+  'client:dashboard':'This is what your client sees. If it says <b>Waiting for approval</b>, press the button to approve it in the admin panel, then come back.',
+  'admin:overview':  'This is <b>your</b> control room. Use the panel at the bottom right to make a bot trade, then watch the numbers and the copy log update.',
+  'admin:copylog':   'Every action a master takes and how fast it reached each client account. <b>Click any entry</b> to see every account with its delay.',
+  'admin:alerts':    'Problems arrive on Telegram at once. Try <b>News spike</b> or <b>Disconnect one</b> in the panel to create alerts.',
+  'admin:masters':   'Your 5 masters. Press <b>Test BUY</b> on any of them and every follower gets the trade in milliseconds.',
+  'admin:clients':   'All clients. Use the chips to filter by master. Click any client to open their dashboard.',
+  'admin:accounts':  'Every connected MT5 account with its broker, symbol mapping and lot sizing. You can pause any account.',
+  'admin:plans':     'Approve new sign-ups here after payment. Copying starts the moment you approve.',
+  'admin:symbols':   'Each broker names gold differently. The right name is set automatically for every client account.',
+  'admin:servers':   'Server load and how the platform grows from 1 to 6 servers as you reach 500 clients.',
+};
+function hintHTML(){
+  const k = S.view + ':' + (S.view==='client' ? S.step : S.page);
+  const h = HINTS[k]; if(!h || S.hideHints) return '';
+  return `<div class="hint"><span class="hi">TRY THIS</span><span>${h}</span><button class="x" onclick="S.hideHints=true;render()" title="Hide tips">×</button></div>`;
+}
+function welcomeHTML(){
+  if(!S.welcome) return '';
+  return `<div class="wel-bg"><div class="wel">
+    <div class="brand" style="margin-bottom:16px"><img src="logo.png" alt=""><div><div class="n">ORVINUS</div><div class="s">COPY TRADING · LIVE DEMO</div></div></div>
+    <h2 style="font-size:24px">Explore your copy trading platform</h2>
+    <p class="muted" style="margin:6px 0 18px">The bots are already trading. Everything here is a live simulation with sample clients, so click anything you like.</p>
+    <div class="wel-opts">
+      <button onclick="startTour('client')"><b>1. Be a client</b><span>Sign up, pick a plan, connect MT5 accounts and see copying start</span></button>
+      <button onclick="startTour('admin')"><b>2. Be the admin</b><span>Your control room: masters, clients, approvals, alerts, servers</span></button>
+      <button onclick="startTour('speed')"><b>3. See copy speed</b><span>Watch trades, SL changes and closes reach 50+ accounts in milliseconds</span></button>
+      <button onclick="startTour('news')"><b>4. News spike test</b><span>Gold jumps, SL trails every second, a failed SL is retried and you are alerted</span></button>
+    </div>
+    <p class="small dim" style="margin:16px 0 0">Tip: the <b>Control the bots</b> panel at the bottom right lets you make any master trade. Tips at the top of each screen tell you what to try.</p>
+  </div></div>`;
+}
+function startTour(t){
+  S.welcome=false; document.getElementById('welc').innerHTML='';
+  if(t==='client'){ S.view='client'; step('landing'); }
+  if(t==='admin'){ S.view='admin'; page('overview'); }
+  if(t==='speed'){ S.view='admin'; page('copylog'); setTimeout(()=>masterOpen('m2','BUY'),600); setTimeout(()=>masterTrail('m2'),2200); }
+  if(t==='news'){ S.view='admin'; page('alerts'); setTimeout(newsSpike,600); }
+  if(window.innerWidth<800){ S.presMin=true; renderPres(); }
+}
+function openWelcome(){ S.welcome=true; document.getElementById('welc').innerHTML=welcomeHTML(); }
+
 function render(soft){
   const mainEl = document.querySelector('.main'); const ms = mainEl ? mainEl.scrollTop : 0; const ws = window.scrollY;
   document.getElementById('topc').innerHTML = topHTML();
+  document.getElementById('hintc').innerHTML = hintHTML();
   document.getElementById('content').innerHTML = S.view==='client' ? clientHTML() : adminHTML();
-  if(!soft) renderPres();
-  if(soft){ const m2=document.querySelector('.main'); if(m2) m2.scrollTop=ms; window.scrollTo(0,ws); }
+  if(!soft && !S.autoCall) renderPres();
+  const m2=document.querySelector('.main'); if(m2) m2.scrollTop=ms; window.scrollTo(0,ws);
 }
 function renderTop(){ const t=document.getElementById('tick'); if(t) t.innerHTML = tickHTML(); }
 function renderPres(){ document.getElementById('presc').innerHTML = presHTML(); }
@@ -548,6 +644,7 @@ function topHTML(){
       <button class="${S.view==='admin'?'on':''}" onclick="go('admin')">Admin panel</button>
     </div>
     <span class="live"><i></i>LIVE</span>
+    <button class="helpbtn" onclick="openWelcome()">? What to try</button>
     <div class="ticker" id="tick">${tickHTML()}</div>
   </div>`;
 }
@@ -887,7 +984,7 @@ function admSymbols(){
 // ===== PRESENTER =====
 function presHTML(){
   return `<div class="pres ${S.presMin?'min':''}" id="pres">
-    <div class="ph" onclick="S.presMin=!S.presMin;renderPres()"><span class="live" style="padding:2px 8px"><i></i></span><b>PRESENTER CONTROLS</b><span class="dim small" style="margin-left:auto">${S.presMin?'▲ open':'▼ hide'}</span></div>
+    <div class="ph" onclick="S.presMin=!S.presMin;renderPres()"><span class="live" style="padding:2px 8px"><i></i></span><b>CONTROL THE BOTS</b><span class="dim small" style="margin-left:auto">${S.presMin?'▲ open':'▼ hide'}</span></div>
     <div class="pb">
       <div class="lbl">MASTER ACCOUNT</div>
       <select onchange="selMaster(this.value)">${MASTERS.map(m=>`<option value="${m.id}" ${S.selMaster===m.id?'selected':''}>${m.name} · ${activeFollowers(m.id).length} followers</option>`).join('')}</select>
@@ -904,7 +1001,25 @@ function presHTML(){
 document.addEventListener('keydown', e=>{ if(e.target.tagName==='INPUT') return; if(e.key==='h'||e.key==='H'){ S.presMin=!S.presMin; renderPres(); } });
 
 genData();
+// start with a few live trades so every screen has activity
+function seedTrades(){
+  const quiet = (mid, side) => {
+    const m = masterOf(mid), p0 = S.prices[m.sym], st = m.sym==='EURUSD'?0.0015:6, tp = m.sym==='EURUSD'?0.003:12;
+    const pos = { ticket:++S.ticketSeq, sym:m.sym, side, lots:m.lot, open:p0, sl:side==='BUY'?p0-st:p0+st, tp:side==='BUY'?p0+tp:p0-tp, t:now() };
+    masterPos[mid].push(pos);
+    const e = copyAction(mid, `Open ${side} ${m.lot.toFixed(2)} ${m.sym}`, a=>{
+      a.positions.push({ mt:pos.ticket, ticket:2389843000+Math.floor(R()*99999), sym:m.sym, side, lots:lotFor(a,m,m.lot), open:p0+(R()-.5)*(m.sym==='EURUSD'?0.00004:0.12), sl:pos.sl, tp:pos.tp, t:now() });
+    });
+    e.ticket = pos.ticket;
+  };
+  quiet('m1','BUY'); quiet('m2','BUY'); quiet('m4','SELL'); quiet('m5','BUY');
+}
+seedTrades();
+S.welcome = true;
+if(window.innerWidth<800) S.presMin = true;
 render();
+document.getElementById('welc').innerHTML = welcomeHTML();
+setTimeout(()=>{ if(!S.auto) toggleAuto(); }, 1500);
 </script>
 </body>
 </html>
