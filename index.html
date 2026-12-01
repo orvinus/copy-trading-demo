@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORVINUS Copy Trading – Live Demo</title>
+<link rel="icon" href="logo.png">
+<style>
+:root{
+  --bg:#0a0a0b; --bg2:#111113; --card:#151518; --card2:#1b1b1f; --line:#26262b; --line2:#33333a;
+  --ink:#f2f2f3; --ink2:#a9a9b2; --ink3:#6f6f7a;
+  --green:#19c37d; --green-t:rgba(25,195,125,.12); --red:#f0453a; --red-t:rgba(240,69,58,.12);
+  --amber:#f5a524; --amber-t:rgba(245,165,36,.12); --blue:#4c8dff; --blue-t:rgba(76,141,255,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif;font-size:14px}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+label{display:block;font-size:12px;color:var(--ink2);margin:0 0 6px;font-weight:600;letter-spacing:.3px}
+.mono{font-family:Consolas,"Cascadia Mono",monospace}
+.muted{color:var(--ink2)} .dim{color:var(--ink3)} .g{color:var(--green)} .r{color:var(--red)} .a{color:var(--amber)}
+.small{font-size:12px}
+
+/* top bar */
+.demo-banner{background:linear-gradient(90deg,#0e2a1f,#0a0a0b 60%);border-bottom:1px solid var(--line);font-size:12px;color:var(--ink2);padding:6px 20px;display:flex;gap:10px;align-items:center}
+.demo-banner b{color:var(--green)}
+.top{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand .n{font-weight:800;letter-spacing:3px;font-size:14px}
+.brand .s{font-size:9.5px;letter-spacing:2px;color:var(--ink3)}
+.switch{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-left:12px}
+.switch button{background:none;border:0;color:var(--ink2);padding:7px 14px;border-radius:9px;font-weight:600}
+.switch button.on{background:var(--ink);color:#000}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--green);background:var(--green-t);padding:4px 10px;border-radius:20px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(25,195,125,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,195,125,.6)}70%{box-shadow:0 0 0 8px rgba(25,195,125,0)}100%{box-shadow:0 0 0 0 rgba(25,195,125,0)}}
+.ticker{margin-left:auto;display:flex;gap:16px;font-size:13px}
+.ticker .sym{color:var(--ink3);margin-right:6px}
+.newsflag{background:var(--red-t);color:var(--red);font-weight:700;font-size:12px;padding:4px 10px;border-radius:20px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.45}}
+
+/* buttons, chips */
+.btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink);padding:9px 14px;border-radius:10px;font-weight:600;font-size:13px}
+.btn:hover{border-color:#4a4a53}
+.btn.pri{background:var(--green);border-color:var(--green);color:#03140c}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.dang{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.lg{padding:13px 22px;font-size:15px;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:3px 8px;border-radius:6px;text-transform:uppercase;border:1px solid var(--line2);color:var(--ink2)}
+.tag.g{color:var(--green);border-color:rgba(25,195,125,.35);background:var(--green-t)}
+.tag.r{color:var(--red);border-color:rgba(240,69,58,.35);background:var(--red-t)}
+.tag.a{color:var(--amber);border-color:rgba(245,165,36,.35);background:var(--amber-t)}
+.tag.b{color:var(--blue);border-color:rgba(76,141,255,.35);background:var(--blue-t)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--ink2);padding:6px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.chip.on{background:var(--ink);color:#000;border-color:var(--ink)}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 120px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g5{grid-template-columns:repeat(5,1fr)} .g6{grid-template-columns:repeat(6,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 12px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);font-weight:700;display:flex;align-items:center;gap:8px}
+.card h3 .sp{margin-left:auto}
+.kpi .v{font-size:24px;font-weight:800;margin-top:2px}
+.kpi .l{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.kpi .s{font-size:12px;color:var(--ink2);margin-top:2px}
+h1{font-size:26px;margin:0 0 4px} h2{font-size:20px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line2)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--card2)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:rgba(25,195,125,.25)}100%{background:transparent}}
+.bar{height:7px;background:var(--bg2);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px}
+
+/* admin */
+.admin{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 90px)}
+.side{border-right:1px solid var(--line);padding:18px 12px;background:var(--bg)}
+.side .grp{font-size:10.5px;letter-spacing:1.5px;color:var(--ink3);font-weight:700;margin:14px 10px 6px}
+.side button{display:flex;width:100%;align-items:center;gap:10px;background:none;border:0;color:var(--ink2);padding:9px 10px;border-radius:9px;font-weight:600;text-align:left}
+.side button:hover{background:var(--card)}
+.side button.on{background:var(--card2);color:var(--ink)}
+.side .cnt{margin-left:auto;font-size:11px;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
+.main{padding:24px 28px 120px;overflow:auto}
+
+/* client site */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:40px;align-items:center;padding:40px 0}
+.hero h1{font-size:44px;line-height:1.08;margin:12px 0 16px}
+.hero .k{color:var(--green);font-weight:800;letter-spacing:3px;font-size:12px}
+.hero p{font-size:16px;color:var(--ink2);max-width:520px}
+.hstats{display:flex;gap:30px;margin:26px 0}
+.hstats .v{font-size:26px;font-weight:800;color:var(--green)}
+.hstats .l{font-size:12px;color:var(--ink3)}
+.steps{display:flex;gap:8px;margin:0 0 26px}
+.steps div{flex:1;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--ink3);font-weight:700}
+.steps div.on{border-color:var(--green);color:var(--ink)}
+.steps div.done{color:var(--green)}
+.steps b{display:block;font-size:10px;letter-spacing:1.5px;margin-bottom:2px}
+.formcard{max-width:520px;margin:0 auto}
+.field{margin-bottom:14px}
+.plan{position:relative;cursor:pointer;transition:.15s}
+.plan:hover{border-color:#4a4a53}
+.plan.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.plan .price{font-size:28px;font-weight:800;margin:8px 0 2px}
+.plan ul{padding-left:18px;margin:12px 0 0;color:var(--ink2);font-size:13px;line-height:1.7}
+.brokers{display:flex;gap:8px}
+.brokers button{flex:1;background:var(--bg2);border:1px solid var(--line2);color:var(--ink2);padding:12px;border-radius:10px;font-weight:700}
+.brokers button.on{border-color:var(--green);color:var(--ink);background:var(--green-t)}
+.prov li{list-style:none;padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;color:var(--ink3)}
+.prov li.done{color:var(--ink)} .prov li.run{color:var(--ink)}
+.prov ul{padding:0;margin:0}
+.spin{width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--green);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ok{width:16px;height:16px;border-radius:50%;background:var(--green);flex:none;position:relative}
+.ok:after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #03140c;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.wait{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.banner{border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.banner.a{background:var(--amber-t);border:1px solid rgba(245,165,36,.35)}
+.banner.g{background:var(--green-t);border:1px solid rgba(25,195,125,.35)}
+
+/* log */
+.log-item{border-bottom:1px solid var(--line);padding:10px 2px}
+.log-item:last-child{border-bottom:0}
+.log-item .h{display:flex;gap:10px;align-items:center;cursor:pointer}
+.log-item .t{font-weight:700}
+.log-item .meta{font-size:12px;color:var(--ink2);margin-top:3px}
+.log-detail{margin-top:8px;background:var(--bg2);border-radius:10px;padding:8px 10px;font-size:12px;max-height:260px;overflow:auto}
+.log-detail div{display:flex;gap:10px;padding:3px 0}
+.newlog{animation:flash 1.5s ease-out}
+
+/* presenter */
+.pres .btn{padding:7px 10px;font-size:12px}
+.pres select{padding:7px 10px;font-size:12.5px}
+.pres{position:fixed;right:18px;bottom:18px;width:290px;background:#0f0f11;border:1px solid var(--line2);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:50}
+.pres .ph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.pres .ph b{font-size:12px;letter-spacing:1.5px}
+.pres .pb{padding:12px 14px;display:grid;gap:8px}
+.pres .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pres .lbl{font-size:10.5px;letter-spacing:1.5px;color:var(--ink3);font-weight:700;margin-top:4px}
+.pres.min .pb{display:none}
+.toast-wrap{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:60;display:grid;gap:8px}
+.toast{background:#0f0f11;border:1px solid var(--line2);border-left:3px solid var(--green);padding:10px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s ease-out}
+.toast.r{border-left-color:var(--red)} .toast.a{border-left-color:var(--amber)}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.tg{background:#17212b;border-radius:14px;padding:12px;max-height:420px;overflow:auto}
+.tg .m{background:#182533;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:12.5px;line-height:1.45}
+.tg .m .tm{font-size:10.5px;color:#6c7883;text-align:right}
+.tg .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#fff;font-weight:700}
+.tg .av{width:30px;height:30px;border-radius:50%;background:#2b5278;display:flex;align-items:center;justify-content:center;font-size:12px}
+.empty{padding:30px;text-align:center;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* =========================================================
+   ORVINUS Copy Trading — interactive demo (sample data only)
+   ========================================================= */
+
+// ---------- seeded random ----------
+let seed = 20261128;
+function rnd(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+function ri(a,b){ return Math.floor(a + rnd()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
+const R = () => Math.random();
+
+// ---------- formatting ----------
+const usd = n => (n<0?'-$':'$') + Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pnl = n => `<span class="${n>=0?'g':'r'}">${n>=0?'+':''}${usd(n)}</span>`;
+const inr = n => '₹' + n.toLocaleString('en-IN');
+const px = (sym,p) => sym==='EURUSD' ? p.toFixed(5) : p.toFixed(2);
+const now = () => new Date();
+const hms = d => d.toLocaleTimeString('en-GB');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- reference data ----------
+const BROKERS = {
+  Exness:  { server:'Exness-MT5Real8',             map:{ XAUUSD:'XAUUSDm', EURUSD:'EURUSDm' } },
+  XM:      { server:'XMGlobal-MT5 2',              map:{ XAUUSD:'GOLD',    EURUSD:'EURUSD'  } },
+  Vantage: { server:'VantageInternational-Live 3', map:{ XAUUSD:'XAUUSD+', EURUSD:'EURUSD+' } },
+};
+const CONTRACT = { XAUUSD:100, EURUSD:100000 };
+
+const MASTERS = [
+  { id:'m1', name:'Gold Scalper',     bot:'Scalping bot',                 broker:'Exness',  login:'279825369', sym:'XAUUSD', lot:0.10, equity:25480.20, plan:'p1' },
+  { id:'m2', name:'News Hunter',      bot:'SL/TP + trailing bot (news)',  broker:'Exness',  login:'279911402', sym:'XAUUSD', lot:0.20, equity:41210.75, plan:'p2' },
+  { id:'m3', name:'Gold Swing',       bot:'Swing bot',                    broker:'Vantage', login:'8834120',   sym:'XAUUSD', lot:0.10, equity:18950.00, plan:'p3' },
+  { id:'m4', name:'Safe Gold',        bot:'Low-risk bot',                 broker:'XM',      login:'169759913', sym:'XAUUSD', lot:0.05, equity:12077.70, plan:'p4' },
+  { id:'m5', name:'FX Majors',        bot:'EURUSD trend bot',             broker:'Vantage', login:'8834777',   sym:'EURUSD', lot:0.30, equity:15600.40, plan:'p5' },
+];
+const PLANS = [
+  { id:'p1', name:'Scalper Pro',   master:'m1', price:4999, days:30, perks:['Fast scalping on gold','Up to 4 MT5 accounts','Telegram alerts'] },
+  { id:'p2', name:'News Hunter',   master:'m2', price:6999, days:30, perks:['Trades high-impact news','SL/TP + trailing copied live','Up to 4 MT5 accounts'] },
+  { id:'p3', name:'Gold Swing',    master:'m3', price:3999, days:30, perks:['Fewer, longer trades','Lower screen time','Up to 3 MT5 accounts'] },
+  { id:'p4', name:'Safe Gold',     master:'m4', price:2999, days:30, perks:['Low drawdown strategy','Good for small accounts','Up to 2 MT5 accounts'] },
+  { id:'p5', name:'FX Majors',     master:'m5', price:3499, days:30, perks:['EURUSD trend following','Diversify away from gold','Up to 3 MT5 accounts'] },
+];
+
+const FIRST = ['Rahul','Amit','Priya','Kiran','Vijay','Neha','Suresh','Pooja','Rakesh','Anjali','Mehul','Hardik','Nikunj','Jignesh','Bhavesh','Kunal','Sneha','Ravi','Darshan','Chirag','Komal','Paresh','Tejas','Hiral','Manish','Ketan','Dhruv','Nirav','Jay','Parth'];
+const LAST  = ['Patel','Shah','Mehta','Desai','Joshi','Trivedi','Parmar','Solanki','Chauhan','Modi','Panchal','Vora','Rana','Bhatt','Thakkar'];
+
+// ---------- state ----------
+const S = {
+  view:'client', step:'landing', page:'overview',
+  me:null, form:{ name:'', mobile:'', pass:'', plan:null, broker:'XM', login:'', mpass:'', server:BROKERS.XM.server, lotMode:'fixed', lotVal:'0.03', accts:[] },
+  prov:0, selMaster:'m1', news:false, auto:false, presMin:false,
+  filterMaster:'all', showAll:false, logOpen:null,
+  log:[], alerts:[], history:[], copies:0, latSum:0, latN:0, ticketSeq:2549913900,
+  prices:{ XAUUSD:3620.40, EURUSD:1.08512 }, prev:{ XAUUSD:3620.40, EURUSD:1.08512 },
+};
+let clients=[], accounts=[];
+const masterPos = { m1:[], m2:[], m3:[], m4:[], m5:[] };
+
+function genData(){
+  seed = 20261128; clients=[]; accounts=[];
+  const planWeights = ['p1','p1','p2','p2','p2','p3','p4','p4','p5'];
+  for(let i=0;i<50;i++){
+    const name = FIRST[i%FIRST.length] + ' ' + pick(LAST);
+    const plan = pick(planWeights);
+    const pending = i>=47;
+    const c = { id:'c'+i, name, mobile:'+91 9'+ri(100000000,999999999), plan, status: pending?'pending':'active',
+      joined: new Date(2026, ri(6,10), ri(1,27)), expires: new Date(2026, 11, ri(1,28)) };
+    clients.push(c);
+    const n = ri(2,4);
+    for(let k=0;k<n;k++){
+      const broker = pick(['Exness','XM','XM','Vantage','Exness']);
+      const eq = Math.round((ri(5,60)*100 + rnd()*99)*100)/100;
+      const lotMode = pick(['fixed','fixed','multiplier','equity']);
+      accounts.push({ id:'a'+accounts.length, client:c.id, broker, login:String(ri(10000000,299999999)), server:BROKERS[broker].server,
+        lotMode, lotVal: lotMode==='fixed'? pick([0.01,0.02,0.03,0.05]) : lotMode==='multiplier'? pick([0.5,1,2]) : 1,
+        balance:eq, status:'live', paused:false, positions:[], server_node:'LD4-01' });
+    }
+  }
+}
+const clientOf = id => clients.find(c=>c.id===id);
+const planOf = id => PLANS.find(p=>p.id===id);
+const masterOf = id => MASTERS.find(m=>m.id===id);
+const masterOfClient = c => masterOf(planOf(c.plan).master);
+const followersOf = mid => accounts.filter(a => { const c=clientOf(a.client); return planOf(c.plan).master===mid; });
+const activeFollowers = mid => followersOf(mid).filter(a => clientOf(a.client).status==='active');
+
+function lotFor(a, m, masterLot){
+  if(a.lotMode==='fixed') return a.lotVal;
+  if(a.lotMode==='multiplier') return Math.max(0.01, Math.round(masterLot*a.lotVal*100)/100);
+  return Math.max(0.01, Math.round(masterLot * (a.balance/m.equity) * 100)/100);
+}
+const lotLabel = a => a.lotMode==='fixed' ? `Fixed ${a.lotVal} lot` : a.lotMode==='multiplier' ? `Multiplier ×${a.lotVal}` : 'Scaled to equity';
+const posPnl = (p) => { const d = (S.prices[p.sym]-p.open) * (p.side==='BUY'?1:-1); return d * p.lots * CONTRACT[p.sym]; };
+const acctFloating = a => a.positions.reduce((s,p)=>s+posPnl(p),0);
+const acctEquity = a => a.balance + acctFloating(a);
+
+// ---------- toasts ----------
+function toast(msg, kind=''){
+  const el = document.createElement('div'); el.className='toast '+kind; el.innerHTML=msg;
+  document.getElementById('toasts').appendChild(el); setTimeout(()=>el.remove(), 3800);
+}
+function alertMsg(kind, text){
+  S.alerts.unshift({ t:now(), kind, text });
+  if(S.alerts.length>60) S.alerts.pop();
+}
+
+// ---------- copy engine simulation ----------
+function latency(){
+  const f = S.news ? 2.2 : 1;
+  const delivered = Math.round(R()*2*f), broker = Math.round((9 + R()*28)*f), algo = Math.round((3+R()*10)*f);
+  return { delivered, broker, algo, total: delivered+broker+algo };
+}
+function copyAction(mid, label, apply, opts={}){
+  const m = masterOf(mid);
+  const fol = activeFollowers(mid);
+  const entry = { id: 'L'+Date.now()+Math.floor(R()*1000), t:now(), master:m, label, total:fol.length, done:0, failed:0, retried:0, skipped:0, rows:[], fresh:true };
+  S.log.unshift(entry); if(S.log.length>80) S.log.pop();
+  const failIdx = opts.failOne && fol.length ? Math.floor(R()*fol.length) : -1;
+  fol.forEach((a,i)=>{
+    const L = latency();
+    if(a.paused || a.status!=='live'){
+      entry.skipped++; entry.rows.push({ a, status: a.paused?'paused':'offline', ms:null });
+      if(a.status!=='live') a.missed = (a.missed||0)+1;
+      return;
+    }
+    setTimeout(()=>{
+      if(i===failIdx){
+        entry.rows.push({ a, status:'retry', ms:L.total, note:'Off quotes, retrying' });
+        setTimeout(()=>{
+          apply(a);
+          entry.retried++; entry.done++;
+          const r = entry.rows.find(x=>x.a===a); r.status='done'; r.ms = L.total+118; r.note='Retried once, done';
+          alertMsg('a', `SL change on #${a.login} (${clientOf(a.client).name}) failed once with "Off quotes". Retried after 118 ms and done.`);
+          toast(`SL retry on #${a.login}: done after 118 ms`, 'a');
+        }, 118);
+        return;
+      }
+      apply(a);
+      entry.done++; entry.rows.push({ a, status:'done', ms:L.total, L });
+      S.copies++; S.latSum += L.total; S.latN++;
+    }, L.total);
+  });
+  setTimeout(()=>{ entry.fresh=false; }, 1600);
+  return entry;
+}
+
+function masterOpen(mid, side){
+  const m = masterOf(mid);
+  const p0 = S.prices[m.sym];
+  const step = m.sym==='EURUSD' ? 0.0015 : 6;
+  const tp = m.sym==='EURUSD' ? 0.0030 : 12;
+  const pos = { ticket: ++S.ticketSeq, sym:m.sym, side, lots:m.lot, open:p0, sl: side==='BUY'? p0-step : p0+step, tp: side==='BUY'? p0+tp : p0-tp, t:now() };
+  masterPos[mid].push(pos);
+  const e = copyAction(mid, `Open ${side} ${m.lot.toFixed(2)} ${m.sym}`, a=>{
+    const slip = (R()-.5) * (m.sym==='EURUSD'?0.00004:0.12);
+    a.positions.push({ mt:pos.ticket, ticket: 2389843000 + Math.floor(R()*99999), sym:m.sym, side, lots: lotFor(a,m,m.lot), open:p0+slip, sl:pos.sl, tp:pos.tp, t:now(), copyMs: null });
+  });
+  e.ticket = pos.ticket;
+  toast(`<b>${m.name}</b> opened ${side} ${m.sym}. Copying to ${activeFollowers(mid).length} accounts…`);
+  render();
+}
+function masterTrail(mid, opts={}){
+  const m = masterOf(mid), list = masterPos[mid];
+  if(!list.length){ toast(`${m.name} has no open trades. Open one first.`,'a'); return; }
+  list.forEach(pos=>{
+    const cur = S.prices[pos.sym], gap = pos.sym==='EURUSD'?0.0008:3;
+    const nsl = pos.side==='BUY' ? Math.max(pos.sl, cur-gap) : Math.min(pos.sl, cur+gap);
+    pos.sl = nsl === pos.sl ? (pos.side==='BUY'? pos.sl + (pos.sym==='EURUSD'?0.0002:0.8) : pos.sl - (pos.sym==='EURUSD'?0.0002:0.8)) : nsl;
+    const e = copyAction(mid, `SL/TP change ${pos.sym} → SL ${px(pos.sym,pos.sl)}`, a=>{
+      a.positions.filter(p=>p.mt===pos.ticket).forEach(p=>p.sl=pos.sl);
+    }, opts);
+    e.ticket = pos.ticket;
+  });
+  if(!opts.quiet) toast(`<b>${m.name}</b> trailed SL. Copying…`);
+  render();
+}
+function masterPartial(mid){
+  const m = masterOf(mid), list = masterPos[mid];
+  if(!list.length){ toast(`${m.name} has no open trades. Open one first.`,'a'); return; }
+  list.forEach(pos=>{
+    pos.lots = Math.max(0.01, Math.round(pos.lots/2*100)/100);
+    const e = copyAction(mid, `Partial close 50% ${pos.sym}`, a=>{
+      a.positions.filter(p=>p.mt===pos.ticket).forEach(p=>{
+        const half = Math.max(0.01, Math.round(p.lots/2*100)/100);
+        const realised = posPnl({...p, lots:half}); a.balance += realised; p.lots = Math.max(0.01, Math.round((p.lots-half)*100)/100);
+      });
+    });
+    e.ticket = pos.ticket;
+  });
+  toast(`<b>${m.name}</b> closed 50%. Copying…`); render();
+}
+function masterClose(mid){
+  const m = masterOf(mid), list = masterPos[mid];
+  if(!list.length){ toast(`${m.name} has no open trades.`,'a'); return; }
+  list.forEach(pos=>{
+    const e = copyAction(mid, `Close ${pos.side} ${pos.sym}`, a=>{
+      a.positions.filter(p=>p.mt===pos.ticket).forEach(p=>{
+        const r = posPnl(p); a.balance += r;
+        S.history.unshift({ t:now(), a, sym:p.sym, side:p.side, lots:p.lots, open:p.open, close:S.prices[p.sym], pnl:r });
+      });
+      a.positions = a.positions.filter(p=>p.mt!==pos.ticket);
+    });
+    e.ticket = pos.ticket;
+  });
+  masterPos[mid] = [];
+  if(S.history.length>300) S.history.length=300;
+  toast(`<b>${m.name}</b> closed all trades. Copying…`); render();
+}
+function newsSpike(){
+  if(S.news) return;
+  S.news = true;
+  const mid = 'm2';
+  if(!masterPos[mid].length) masterOpen(mid,'BUY');
+  toast('<b>News spike:</b> gold moving fast. News Hunter trails SL every second.','r');
+  let n = 0;
+  const iv = setInterval(()=>{
+    S.prices.XAUUSD += 1.4 + R()*2.2;
+    masterTrail(mid, { quiet:true, failOne: n===2 });
+    n++;
+    if(n>=5){ clearInterval(iv); S.news=false; toast('News spike over. All SL changes copied.'); render(); }
+  }, 1100);
+  render();
+}
+function disconnectOne(){
+  const all = accounts.filter(a=>a.status==='live' && clientOf(a.client).status==='active' && !a.paused && !clientOf(a.client).isMe);
+  const busy = all.filter(a=>masterPos[masterOfClient(clientOf(a.client)).id].length);
+  const pool = busy.length ? busy : all;
+  if(!pool.length){ toast('No live accounts to disconnect.','a'); return; }
+  const a = pool[Math.floor(R()*pool.length)];
+  a.status='offline'; a.missed=0;
+  alertMsg('r', `Account #${a.login} (${clientOf(a.client).name}, ${a.broker}) lost broker connection.`);
+  toast(`#${a.login} disconnected from ${a.broker}. Reconnecting…`,'r');
+  render();
+  // the master keeps trading while this account is offline
+  const mm = masterOfClient(clientOf(a.client));
+  setTimeout(()=>{ if(masterPos[mm.id].length) masterTrail(mm.id,{quiet:true}); }, 2500);
+  setTimeout(()=>{
+    a.status='live';
+    // resync with master
+    const m = masterOfClient(clientOf(a.client));
+    let synced = 0;
+    masterPos[m.id].forEach(pos=>{
+      const have = a.positions.find(p=>p.mt===pos.ticket);
+      if(!have){ a.positions.push({ mt:pos.ticket, ticket:2389843000+Math.floor(R()*99999), sym:pos.sym, side:pos.side, lots:lotFor(a,m,pos.lots), open:S.prices[pos.sym], sl:pos.sl, tp:pos.tp, t:now() }); synced++; }
+      else if(have.sl!==pos.sl){ have.sl=pos.sl; synced++; }
+    });
+    a.positions = a.positions.filter(p=>masterPos[m.id].some(q=>q.ticket===p.mt));
+    const what = synced ? `applied ${synced} missed change${synced===1?'':'s'}` : 'nothing was missed';
+    alertMsg('g', `#${a.login} reconnected after 6 s and re-synced with ${m.name}: ${what}.`);
+    toast(`#${a.login} back online and re-synced: ${what}.`);
+    render();
+  }, 6000);
+}
+let autoIv=null;
+function toggleAuto(){
+  S.auto = !S.auto;
+  if(S.auto){
+    autoIv = setInterval(()=>{
+      const m = pick(MASTERS);
+      const list = masterPos[m.id];
+      const r = Math.random();
+      if(!list.length || r<0.25) masterOpen(m.id, Math.random()<0.6?'BUY':'SELL');
+      else if(r<0.6) masterTrail(m.id,{quiet:true});
+      else if(r<0.75) masterPartial(m.id);
+      else masterClose(m.id);
+    }, 4200);
+    toast('Auto trading ON: bots trade every few seconds.');
+  } else { clearInterval(autoIv); toast('Auto trading OFF.'); }
+  render();
+}
+function resetDemo(){ location.reload(); }
+
+// price feed
+setInterval(()=>{
+  S.prev = {...S.prices};
+  const vol = S.news ? 0.9 : 0.35;
+  S.prices.XAUUSD = Math.round((S.prices.XAUUSD + (Math.random()-.48)*vol)*100)/100;
+  S.prices.EURUSD = Math.round((S.prices.EURUSD + (Math.random()-.5)*0.00008)*100000)/100000;
+}, 700);
+// live rerender
+const LIVE = new Set(['dashboard','overview','masters','accounts','copylog','servers','alerts','clients','plans']);
+setInterval(()=>{
+  const k = S.view==='client' ? S.step : S.page;
+  if(LIVE.has(k)) render(true);
+  else renderTop();
+}, 1000);
+
+// ---------- actions ----------
+function go(view){ S.view=view; render(); window.scrollTo(0,0); }
+function step(s){ S.step=s; render(); window.scrollTo(0,0); }
+function page(p){ S.page=p; S.logOpen=null; render(); document.querySelector('.main') && (document.querySelector('.main').scrollTop=0); }
+function setF(k,v){ S.form[k]=v; }
+function selBroker(b){ S.form.broker=b; S.form.server=BROKERS[b].server; render(); }
+function doSignup(){
+  const f=S.form;
+  if(!f.name.trim()||!f.mobile.trim()||!f.pass.trim()){ toast('Please fill name, mobile/email and password.','a'); return; }
+  step('plans');
+}
+function choosePlan(id){ S.form.plan=id; render(); }
+function addAcct(){
+  const f=S.form;
+  if(!f.login.trim()||!f.mpass.trim()){ toast('Enter MT5 login and password.','a'); return false; }
+  f.accts.push({ broker:f.broker, login:f.login.trim(), server:f.server, lotMode:f.lotMode, lotVal: parseFloat(f.lotVal)||0.01 });
+  f.login=''; f.mpass='';
+  render(); return true;
+}
+function startConnect(){
+  const f=S.form;
+  if(f.login.trim()) { if(!addAcct()) return; }
+  if(!f.accts.length){ toast('Add at least one MT5 account.','a'); return; }
+  S.prov=0; step('provision');
+  const steps = 4 + f.accts.length;
+  const iv = setInterval(()=>{
+    S.prov++; render();
+    if(S.prov>=steps){ clearInterval(iv); finishSignup(); }
+  }, 850);
+}
+function finishSignup(){
+  const f=S.form;
+  const c = { id:'c'+clients.length, name:f.name.trim(), mobile:f.mobile.trim(), plan:f.plan, status:'pending', joined:now(), expires:new Date(Date.now()+30*864e5), isMe:true };
+  clients.push(c); S.me = c.id;
+  f.accts.forEach(x=>{
+    accounts.push({ id:'a'+accounts.length, client:c.id, broker:x.broker, login:x.login, server:x.server, lotMode:x.lotMode, lotVal:x.lotVal,
+      balance: Math.round((2000 + Math.random()*8000)*100)/100, status:'live', paused:false, positions:[], server_node:'LD4-01' });
+  });
+  alertMsg('b', `New sign-up: ${c.name} chose ${planOf(c.plan).name} with ${f.accts.length} MT5 account${f.accts.length>1?'s':''}. Waiting for your approval.`);
+  step('dashboard');
+  toast('Accounts connected. Waiting for admin to approve the plan.');
+}
+function approve(cid){
+  const c = clientOf(cid); c.status='active'; c.expires = new Date(Date.now()+30*864e5);
+  // sync open master trades to the newly approved client
+  const m = masterOfClient(c);
+  accounts.filter(a=>a.client===cid).forEach(a=>{
+    masterPos[m.id].forEach(pos=>a.positions.push({ mt:pos.ticket, ticket:2389843000+Math.floor(R()*99999), sym:pos.sym, side:pos.side, lots:lotFor(a,m,pos.lots), open:S.prices[pos.sym], sl:pos.sl, tp:pos.tp, t:now() }));
+  });
+  alertMsg('g', `Plan approved for ${c.name} (${planOf(c.plan).name}). Copying started.`);
+  toast(`${esc(c.name)} approved. Copying from ${m.name} started.`);
+  render();
+}
+function reject(cid){ const c=clientOf(cid); c.status='rejected'; toast(`${esc(c.name)} rejected.`,'a'); render(); }
+function togglePause(aid){ const a=accounts.find(x=>x.id===aid); a.paused=!a.paused; toast(`#${a.login} ${a.paused?'paused: new trades will not copy':'resumed: copies new master trades'}.`, a.paused?'a':''); render(); }
+function removeAcct(aid){ const a=accounts.find(x=>x.id===aid); accounts = accounts.filter(x=>x.id!==aid); toast(`#${a.login} removed.`,'a'); render(); }
+function pauseMaster(mid, on){ followersOf(mid).forEach(a=>a.paused=on); toast(`${masterOf(mid).name}: all followers ${on?'paused':'resumed'}.`, on?'a':''); render(); }
+function pauseAll(on){ accounts.forEach(a=>a.paused=on); toast(on?'ALL accounts paused.':'ALL accounts resumed.', on?'r':''); render(); }
+function setFilter(v){ S.filterMaster=v; render(); }
+function openLog(id){ S.logOpen = S.logOpen===id ? null : id; render(); }
+function selMaster(v){ S.selMaster=v; renderPres(); }
+function demoClientLogin(){
+  // jump straight to an existing active client
+  const c = clients.find(x=>x.status==='active' && accounts.filter(a=>a.client===x.id).length>=3) || clients[0];
+  S.me = c.id; S.view='client'; step('dashboard');
+}
+
+// ---------- render ----------
+const app = document.getElementById('app');
+app.innerHTML = '<div id="topc"></div><div id="content"></div><div id="presc"></div>';
+function render(soft){
+  const mainEl = document.querySelector('.main'); const ms = mainEl ? mainEl.scrollTop : 0; const ws = window.scrollY;
+  document.getElementById('topc').innerHTML = topHTML();
+  document.getElementById('content').innerHTML = S.view==='client' ? clientHTML() : adminHTML();
+  if(!soft) renderPres();
+  if(soft){ const m2=document.querySelector('.main'); if(m2) m2.scrollTop=ms; window.scrollTo(0,ws); }
+}
+function renderTop(){ const t=document.getElementById('tick'); if(t) t.innerHTML = tickHTML(); }
+function renderPres(){ document.getElementById('presc').innerHTML = presHTML(); }
+
+function tickHTML(){
+  const up = s => S.prices[s] >= S.prev[s];
+  return `${S.news?'<span class="newsflag">NEWS SPIKE</span>':''}
+    <span><span class="sym">XAUUSD</span><b class="mono ${up('XAUUSD')?'g':'r'}">${px('XAUUSD',S.prices.XAUUSD)}</b></span>
+    <span><span class="sym">EURUSD</span><b class="mono ${up('EURUSD')?'g':'r'}">${px('EURUSD',S.prices.EURUSD)}</b></span>`;
+}
+function topHTML(){
+  return `<div class="demo-banner"><b>DEMO</b> Sample clients and accounts, simulated prices and trades. The real platform connects to live MT5 accounts.</div>
+  <div class="top">
+    <div class="brand"><img src="logo.png" alt=""><div><div class="n">ORVINUS</div><div class="s">COPY TRADING</div></div></div>
+    <div class="switch">
+      <button class="${S.view==='client'?'on':''}" onclick="go('client')">Client website</button>
+      <button class="${S.view==='admin'?'on':''}" onclick="go('admin')">Admin panel</button>
+    </div>
+    <span class="live"><i></i>LIVE</span>
+    <div class="ticker" id="tick">${tickHTML()}</div>
+  </div>`;
+}
+
+// ===== CLIENT SITE =====
+function stepsBar(cur){
+  const list=[['signup','Account'],['plans','Plan'],['connect','MT5 accounts'],['dashboard','Copying']];
+  const idx = list.findIndex(x=>x[0]===cur || (cur==='provision' && x[0]==='connect'));
+  return `<div class="steps">${list.map((x,i)=>`<div class="${i<idx?'done':i===idx?'on':''}"><b>STEP ${i+1}</b>${i<idx?'✓ ':''}${x[1]}</div>`).join('')}</div>`;
+}
+function clientHTML(){
+  const f=S.form;
+  if(S.step==='landing') return `<div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="k">AUTOMATIC MT5 COPY TRADING</div>
+        <h1>Copy professional gold bots into your own MT5 account.</h1>
+        <p>Sign up, connect your MT5 account from Exness, XM or Vantage, choose a plan, and every trade, stop loss and trailing change is copied to you in under 1 second.</p>
+        <div class="hstats"><div><div class="v">&lt; 1 sec</div><div class="l">copy speed</div></div><div><div class="v">3</div><div class="l">brokers supported</div></div><div><div class="v">24×5</div><div class="l">monitored</div></div></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn pri lg" onclick="step('signup')">Get started</button>
+          <button class="btn lg" onclick="demoClientLogin()">Log in</button>
+        </div>
+      </div>
+      <div class="card" style="padding:20px">
+        <h3>Live copy feed</h3>
+        ${S.log.length ? S.log.slice(0,5).map(e=>`<div class="log-item"><div class="t">${esc(e.label)}</div><div class="meta">${e.master.name} · ${e.done}/${e.total} accounts · ${hms(e.t)}</div></div>`).join('') : `<div class="empty">Use the presenter panel to make a master trade and it shows up here.</div>`}
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="card"><h3>1 · Connect</h3><div class="muted">Enter your MT5 login once. We run it on our London servers, so you need no VPS.</div></div>
+      <div class="card"><h3>2 · Choose a plan</h3><div class="muted">Pick the bot that fits your risk. Each plan copies one professional master account.</div></div>
+      <div class="card"><h3>3 · Relax</h3><div class="muted">Trades, SL, TP and trailing are copied in milliseconds. Track everything from your dashboard.</div></div>
+    </div>
+  </div>`;
+
+  if(S.step==='signup') return `<div class="wrap">${stepsBar('signup')}
+    <div class="card formcard" style="padding:26px">
+      <h2>Create your account</h2><p class="sub">Takes 30 seconds.</p>
+      <div class="field"><label>Full name</label><input value="${esc(f.name)}" oninput="setF('name',this.value)" placeholder="e.g. Rahul Patel"></div>
+      <div class="field"><label>Mobile or email</label><input value="${esc(f.mobile)}" oninput="setF('mobile',this.value)" placeholder="+91 98xxxxxxx"></div>
+      <div class="field"><label>Password</label><input type="password" value="${esc(f.pass)}" oninput="setF('pass',this.value)" placeholder="••••••••"></div>
+      <button class="btn pri lg" style="width:100%" onclick="doSignup()">Continue</button>
+      <div class="small dim" style="margin-top:10px;text-align:center">Demo tip: type any values.</div>
+    </div></div>`;
+
+  if(S.step==='plans') return `<div class="wrap">${stepsBar('plans')}
+    <h2>Choose your plan</h2><p class="sub">Each plan copies one master account and its bot. You can change plans later.</p>
+    <div class="grid g5">${PLANS.map(p=>{ const m=masterOf(p.master); return `
+      <div class="card plan ${f.plan===p.id?'sel':''}" onclick="choosePlan('${p.id}')">
+        ${p.id==='p2'?'<span class="tag g" style="position:absolute;top:12px;right:12px">Popular</span>':''}
+        <div class="dim small" style="font-weight:700;letter-spacing:1px">${m.sym}</div>
+        <div style="font-weight:800;font-size:16px;margin-top:4px">${p.name}</div>
+        <div class="price">${inr(p.price)}</div><div class="dim small">per ${p.days} days</div>
+        <ul>${p.perks.map(x=>`<li>${x}</li>`).join('')}</ul>
+        <div class="small muted" style="margin-top:10px">${m.bot}</div>
+      </div>`}).join('')}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:20px">
+      <button class="btn ghost" onclick="step('signup')">← Back</button>
+      <button class="btn pri lg" ${f.plan?'':'disabled'} onclick="step('connect')">Continue with ${f.plan?planOf(f.plan).name:'a plan'}</button>
+    </div></div>`;
+
+  if(S.step==='connect'){
+    const m = masterOf(planOf(f.plan).master);
+    return `<div class="wrap">${stepsBar('connect')}
+    <div class="grid" style="grid-template-columns:1.2fr 1fr;align-items:start">
+      <div class="card" style="padding:24px">
+        <h2>Connect your MT5 account</h2><p class="sub">Your password is stored encrypted and used only to copy trades.</p>
+        <div class="banner a small" style="margin-top:-8px"><b>Demo:</b>&nbsp;type any made-up login and password. Do not enter your real MT5 details. Nothing here is sent anywhere.</div>
+        <div class="field"><label>Broker</label><div class="brokers">${Object.keys(BROKERS).map(b=>`<button class="${f.broker===b?'on':''}" onclick="selBroker('${b}')">${b}</button>`).join('')}</div></div>
+        <div class="grid g2">
+          <div class="field"><label>MT5 login</label><input class="mono" value="${esc(f.login)}" oninput="setF('login',this.value)" placeholder="e.g. 169759913"></div>
+          <div class="field"><label>MT5 password</label><input type="password" value="${esc(f.mpass)}" oninput="setF('mpass',this.value)" placeholder="••••••••"></div>
+        </div>
+        <div class="field"><label>Server</label><select onchange="setF('server',this.value)">${[BROKERS[f.broker].server, BROKERS[f.broker].server.replace(/\d+$/, n=>String(+n+1))].map(s=>`<option ${f.server===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="grid g2">
+          <div class="field"><label>Lot size</label><select onchange="setF('lotMode',this.value);render()">
+            <option value="fixed" ${f.lotMode==='fixed'?'selected':''}>Fixed lot</option>
+            <option value="multiplier" ${f.lotMode==='multiplier'?'selected':''}>Multiplier of master lot</option>
+            <option value="equity" ${f.lotMode==='equity'?'selected':''}>Scale to my equity</option></select></div>
+          <div class="field"><label>${f.lotMode==='fixed'?'Lots per trade':f.lotMode==='multiplier'?'Multiplier (×)':'Automatic'}</label><input class="mono" ${f.lotMode==='equity'?'disabled value="auto"':`value="${esc(f.lotVal)}"`} oninput="setF('lotVal',this.value)"></div>
+        </div>
+        <div class="banner g" style="margin:4px 0 16px"><span class="ok"></span><div class="small"><b>Symbol mapping is automatic.</b> On ${f.broker}, ${m.sym} is copied as <b class="mono">${BROKERS[f.broker].map[m.sym]}</b>.</div></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn" onclick="addAcct()">+ Add another account</button>
+          <button class="btn pri" style="margin-left:auto" onclick="startConnect()">Connect & start copying</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Your plan</h3>
+        <div style="font-weight:800;font-size:18px">${planOf(f.plan).name}</div>
+        <div class="muted small">${m.name} · ${m.bot}</div>
+        <div class="price" style="font-size:22px;font-weight:800;margin:10px 0">${inr(planOf(f.plan).price)} <span class="dim small">/ 30 days</span></div>
+        <h3 style="margin-top:18px">Accounts added (${f.accts.length})</h3>
+        ${f.accts.length? `<table>${f.accts.map(x=>`<tr><td><b>${x.broker}</b><div class="dim small mono">#${esc(x.login)} · ${esc(x.server)}</div></td><td class="n small muted">${x.lotMode==='fixed'?'Fixed '+x.lotVal:x.lotMode==='multiplier'?'×'+x.lotVal:'Equity'}</td></tr>`).join('')}</table>` : `<div class="dim small">No accounts yet. You can connect 2–4 accounts.</div>`}
+      </div>
+    </div>
+    <button class="btn ghost" style="margin-top:16px" onclick="step('plans')">← Back</button></div>`;
+  }
+
+  if(S.step==='provision'){
+    const items = ['Checking MT5 login with broker'];
+    f.accts.forEach(x=>items.push(`Starting MT5 terminal for #${x.login} on server LD4-01 (London)`));
+    items.push('Mapping symbols for each broker','Linking accounts to '+masterOf(planOf(f.plan).master).name,'Ready to copy');
+    return `<div class="wrap">${stepsBar('provision')}
+      <div class="card formcard prov" style="padding:26px"><h2>Setting up your accounts</h2><p class="sub">No VPS needed on your side. We run everything for you.</p>
+      <ul>${items.map((t,i)=>`<li class="${i<S.prov?'done':i===S.prov?'run':''}">${i<S.prov?'<span class="ok"></span>':i===S.prov?'<span class="spin"></span>':'<span class="wait"></span>'}${esc(t)}</li>`).join('')}</ul></div></div>`;
+  }
+
+  // dashboard
+  const c = clientOf(S.me);
+  if(!c) return `<div class="wrap"><div class="empty">Not logged in. <button class="btn" onclick="step('landing')">Go to home</button></div></div>`;
+  const p = planOf(c.plan), m = masterOf(p.master);
+  const my = accounts.filter(a=>a.client===c.id);
+  const eq = my.reduce((s,a)=>s+acctEquity(a),0), fl = my.reduce((s,a)=>s+acctFloating(a),0), open = my.reduce((s,a)=>s+a.positions.length,0);
+  const hist = S.history.filter(h=>h.a.client===c.id).slice(0,8);
+  return `<div class="wrap">
+    ${c.status==='pending'?`<div class="banner a"><span class="spin"></span><div><b>Waiting for approval.</b> <span class="muted">Your accounts are connected. Copying starts as soon as the admin approves your plan.</span></div><button class="btn sm" style="margin-left:auto" onclick="go('admin');page('plans')">Open admin → approve</button></div>`
+      : `<div class="banner g"><span class="ok"></span><div><b>Copying is active.</b> <span class="muted">Every trade from ${m.name} is copied to your ${my.length} account${my.length>1?'s':''}.</span></div></div>`}
+    <div style="display:flex;align-items:end;margin-bottom:16px"><div><h1>Hi, ${esc(c.name.split(' ')[0])}</h1><div class="muted">${p.name} plan · copying ${m.name} · valid until ${c.expires.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+      <button class="btn sm" style="margin-left:auto" onclick="S.me=null;step('landing')">Log out</button></div>
+    <div class="grid g4" style="margin-bottom:14px">
+      <div class="card kpi"><div class="l">Total equity</div><div class="v">${usd(eq)}</div><div class="s">${my.length} MT5 accounts</div></div>
+      <div class="card kpi"><div class="l">Floating P&L</div><div class="v">${pnl(fl)}</div><div class="s">open trades right now</div></div>
+      <div class="card kpi"><div class="l">Open trades</div><div class="v">${open}</div><div class="s">copied from ${m.name}</div></div>
+      <div class="card kpi"><div class="l">Plan</div><div class="v" style="font-size:18px;margin-top:6px">${p.name}</div><div class="s">${c.status==='active'?'<span class="g">Active</span>':'<span class="a">Pending approval</span>'}</div></div>
+    </div>
+    ${my.map(a=>acctCard(a, m)).join('')}
+    <div class="card"><h3>Recent closed trades</h3>
+      ${hist.length?`<table><tr><th>Time</th><th>Account</th><th>Symbol</th><th>Side</th><th class="n">Lots</th><th class="n">Open</th><th class="n">Close</th><th class="n">Profit</th></tr>
+      ${hist.map(h=>`<tr><td class="mono small">${hms(h.t)}</td><td class="mono">#${h.a.login}</td><td>${BROKERS[h.a.broker].map[h.sym]}</td><td>${h.side}</td><td class="n mono">${h.lots.toFixed(2)}</td><td class="n mono">${px(h.sym,h.open)}</td><td class="n mono">${px(h.sym,h.close)}</td><td class="n mono">${pnl(h.pnl)}</td></tr>`).join('')}</table>`:`<div class="dim small">No closed trades yet.</div>`}
+    </div>
+  </div>`;
+}
+function acctCard(a, m){
+  const st = a.status!=='live' ? '<span class="tag r">Reconnecting</span>' : a.paused ? '<span class="tag a">Paused</span>' : '<span class="tag g">Live</span>';
+  return `<div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <div><div style="font-weight:800;font-size:15px">${a.broker} <span class="mono muted" style="font-weight:600">#${a.login}</span> ${st}</div>
+      <div class="dim small">${a.server} · ${lotLabel(a)} · ${m.sym} → <span class="mono">${BROKERS[a.broker].map[m.sym]}</span></div></div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn sm" onclick="togglePause('${a.id}')">${a.paused?'Resume':'Pause'}</button>
+        <button class="btn sm ghost" onclick="removeAcct('${a.id}')">Remove</button></div>
+    </div>
+    <div class="grid g4" style="margin-bottom:10px">
+      <div><div class="dim small">BALANCE</div><b class="mono">${usd(a.balance)}</b></div>
+      <div><div class="dim small">EQUITY</div><b class="mono">${usd(acctEquity(a))}</b></div>
+      <div><div class="dim small">FLOATING P&L</div><b class="mono">${pnl(acctFloating(a))}</b></div>
+      <div><div class="dim small">OPEN TRADES</div><b class="mono">${a.positions.length}</b></div>
+    </div>
+    ${a.positions.length?`<table><tr><th>Symbol</th><th>Side</th><th class="n">Lots</th><th class="n">Open</th><th class="n">SL</th><th class="n">TP</th><th class="n">Current</th><th class="n">P&L</th></tr>
+      ${a.positions.map(p=>`<tr><td><b>${BROKERS[a.broker].map[p.sym]}</b></td><td><span class="tag ${p.side==='BUY'?'g':'r'}">${p.side}</span></td><td class="n mono">${p.lots.toFixed(2)}</td><td class="n mono">${px(p.sym,p.open)}</td><td class="n mono">${px(p.sym,p.sl)}</td><td class="n mono">${px(p.sym,p.tp)}</td><td class="n mono">${px(p.sym,S.prices[p.sym])}</td><td class="n mono">${pnl(posPnl(p))}</td></tr>`).join('')}</table>`
+      : `<div class="dim small">No open trades. New trades from the master appear here instantly.</div>`}
+  </div>`;
+}
+
+// ===== ADMIN =====
+function adminHTML(){
+  const pend = clients.filter(c=>c.status==='pending').length;
+  const nav = (id,label,cnt) => `<button class="${S.page===id?'on':''}" onclick="page('${id}')">${label}${cnt?`<span class="cnt">${cnt}</span>`:''}</button>`;
+  const pages = { overview:admOverview, masters:admMasters, clients:admClients, accounts:admAccounts, plans:admPlans, copylog:admLog, servers:admServers, alerts:admAlerts, symbols:admSymbols };
+  return `<div class="admin"><div class="side">
+    <div class="grp">MONITOR</div>${nav('overview','Overview')}${nav('copylog','Copy log')}${nav('alerts','Alerts', S.alerts.filter(a=>a.kind==='r'||a.kind==='a').length)}
+    <div class="grp">MANAGE</div>${nav('masters','Master accounts')}${nav('clients','Clients')}${nav('accounts','MT5 accounts')}${nav('plans','Plans & approvals', pend)}
+    <div class="grp">SETUP</div>${nav('symbols','Symbol presets')}${nav('servers','Servers')}
+  </div><div class="main">${pages[S.page]()}</div></div>`;
+}
+function stats(){
+  const act = accounts.filter(a=>clientOf(a.client).status==='active');
+  return {
+    clients: clients.filter(c=>c.status!=='rejected').length,
+    accts: accounts.length,
+    online: accounts.filter(a=>a.status==='live').length,
+    paused: accounts.filter(a=>a.paused).length,
+    equity: act.reduce((s,a)=>s+acctEquity(a),0),
+    floating: act.reduce((s,a)=>s+acctFloating(a),0),
+    open: act.reduce((s,a)=>s+a.positions.length,0),
+    avg: S.latN ? Math.round(S.latSum/S.latN) : 0,
+  };
+}
+function admOverview(){
+  const s = stats();
+  return `<div style="display:flex;align-items:center;margin-bottom:18px"><div><h1>Overview</h1><div class="muted">All masters, clients and MT5 accounts in one place.</div></div>
+    <div style="margin-left:auto;display:flex;gap:8px"><button class="btn dang" onclick="pauseAll(true)">PAUSE ALL</button><button class="btn pri" onclick="pauseAll(false)">RESUME ALL</button></div></div>
+  <div class="grid g6" style="margin-bottom:14px">
+    <div class="card kpi"><div class="l">Clients</div><div class="v">${s.clients}</div><div class="s">${clients.filter(c=>c.status==='pending').length} pending</div></div>
+    <div class="card kpi"><div class="l">MT5 accounts</div><div class="v">${s.accts}</div><div class="s"><span class="g">${s.online} online</span>${s.paused?` · <span class="a">${s.paused} paused</span>`:''}</div></div>
+    <div class="card kpi"><div class="l">Masters</div><div class="v">${MASTERS.length}</div><div class="s">all trading</div></div>
+    <div class="card kpi"><div class="l">Client equity</div><div class="v" style="font-size:20px">${usd(s.equity)}</div><div class="s">${pnl(s.floating)} floating</div></div>
+    <div class="card kpi"><div class="l">Copies today</div><div class="v">${S.copies}</div><div class="s">${s.open} open copied trades</div></div>
+    <div class="card kpi"><div class="l">Avg copy speed</div><div class="v ${s.avg>0?'g':''}">${s.avg?s.avg+' ms':'–'}</div><div class="s">master → follower</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
+    <div class="card"><h3>Master accounts <button class="btn sm sp" onclick="page('masters')">Manage</button></h3>${mastersTable()}</div>
+    <div class="card"><h3>Latest copies <button class="btn sm sp" onclick="page('copylog')">Full log</button></h3>${logList(6,false)}</div>
+  </div>
+  <div class="grid g2" style="margin-top:14px;align-items:start">
+    <div class="card"><h3>Alerts</h3>${alertList(5)}</div>
+    <div class="card"><h3>Servers</h3>${serverMini()}</div>
+  </div>`;
+}
+function mastersTable(){
+  return `<table><tr><th>Master</th><th>Broker</th><th class="n">Followers</th><th class="n">Open</th><th class="n">Floating</th><th></th></tr>
+  ${MASTERS.map(m=>{ const f=followersOf(m.id); const fl=masterPos[m.id].reduce((s,p)=>s+posPnl(p),0); const paused=f.length&&f.every(a=>a.paused);
+    return `<tr><td><b>${m.name}</b><div class="dim small">${m.bot}</div></td><td>${m.broker}<div class="dim small mono">#${m.login}</div></td><td class="n">${f.length}</td><td class="n">${masterPos[m.id].length}</td><td class="n mono">${pnl(fl)}</td><td class="n">${paused?'<span class="tag a">Paused</span>':'<span class="tag g">Trading</span>'}</td></tr>`}).join('')}</table>`;
+}
+function admMasters(){
+  return `<h1>Master accounts</h1><p class="sub">Each master runs its own bot and has its own clients. Trades placed here are copied to every follower.</p>
+  <div class="grid g2">${MASTERS.map(m=>{ const f=followersOf(m.id), af=activeFollowers(m.id), list=masterPos[m.id]; const paused=f.length&&f.every(a=>a.paused);
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-weight:800;font-size:16px">${m.name}</div><span class="tag b">MASTER</span>${paused?'<span class="tag a">Paused</span>':'<span class="tag g">Trading</span>'}</div>
+      <div class="dim small" style="margin-bottom:12px">${m.bot} · ${m.broker} #${m.login} · plan ${planOf(m.plan).name} (${inr(planOf(m.plan).price)})</div>
+      <div class="grid g4" style="margin-bottom:12px">
+        <div><div class="dim small">EQUITY</div><b class="mono">${usd(m.equity)}</b></div>
+        <div><div class="dim small">FOLLOWERS</div><b>${af.length}</b> <span class="dim small">/ ${f.length}</span></div>
+        <div><div class="dim small">OPEN</div><b>${list.length}</b></div>
+        <div><div class="dim small">MASTER LOT</div><b class="mono">${m.lot.toFixed(2)}</b></div>
+      </div>
+      ${list.length?`<table style="margin-bottom:10px"><tr><th>Ticket</th><th>Side</th><th class="n">Lots</th><th class="n">Open</th><th class="n">SL</th><th class="n">P&L</th></tr>${list.map(p=>`<tr><td class="mono small">#${p.ticket}</td><td><span class="tag ${p.side==='BUY'?'g':'r'}">${p.side}</span></td><td class="n mono">${p.lots.toFixed(2)}</td><td class="n mono">${px(p.sym,p.open)}</td><td class="n mono">${px(p.sym,p.sl)}</td><td class="n mono">${pnl(posPnl(p))}</td></tr>`).join('')}</table>`:'<div class="dim small" style="margin-bottom:10px">No open trades.</div>'}
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" onclick="masterOpen('${m.id}','BUY')">Test BUY</button>
+        <button class="btn sm" onclick="masterTrail('${m.id}')">Trail SL</button>
+        <button class="btn sm" onclick="masterClose('${m.id}')">Close all</button>
+        <button class="btn sm ${paused?'pri':'ghost'}" style="margin-left:auto" onclick="pauseMaster('${m.id}', ${!paused})">${paused?'Resume followers':'Pause followers'}</button>
+      </div></div>`}).join('')}</div>`;
+}
+function filterChips(){
+  return `<div class="chips" style="margin-bottom:14px"><button class="chip ${S.filterMaster==='all'?'on':''}" onclick="setFilter('all')">All masters</button>${MASTERS.map(m=>`<button class="chip ${S.filterMaster===m.id?'on':''}" onclick="setFilter('${m.id}')">${m.name}</button>`).join('')}</div>`;
+}
+function admClients(){
+  let list = clients.filter(c=>S.filterMaster==='all' || planOf(c.plan).master===S.filterMaster);
+  const total=list.length; if(!S.showAll) list=list.slice(-25).reverse(); else list=list.slice().reverse();
+  return `<h1>Clients</h1><p class="sub">${clients.length} clients signed up. Filter by master to see who copies what.</p>${filterChips()}
+  <div class="card"><table><tr><th>Client</th><th>Plan</th><th class="n">Accounts</th><th class="n">Equity</th><th class="n">Floating</th><th>Valid until</th><th>Status</th></tr>
+  ${list.map(c=>{ const my=accounts.filter(a=>a.client===c.id); return `<tr class="click" onclick="S.me='${c.id}';go('client');step('dashboard')">
+    <td><b>${esc(c.name)}</b>${c.isMe?' <span class="tag b">NEW</span>':''}<div class="dim small">${esc(c.mobile)}</div></td><td>${planOf(c.plan).name}<div class="dim small">${masterOfClient(c).name}</div></td>
+    <td class="n">${my.length}</td><td class="n mono">${usd(my.reduce((s,a)=>s+acctEquity(a),0))}</td><td class="n mono">${pnl(my.reduce((s,a)=>s+acctFloating(a),0))}</td>
+    <td class="small">${c.expires.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</td>
+    <td>${c.status==='active'?'<span class="tag g">Active</span>':c.status==='pending'?'<span class="tag a">Pending</span>':'<span class="tag r">Rejected</span>'}</td></tr>`}).join('')}</table>
+  ${total>25?`<div style="text-align:center;margin-top:10px"><button class="btn sm" onclick="S.showAll=!S.showAll;render()">${S.showAll?'Show latest 25':'Show all '+total}</button></div>`:''}
+  <div class="dim small" style="margin-top:8px">Tip: click a client to see their dashboard.</div></div>`;
+}
+function admAccounts(){
+  let list = accounts.filter(a=>S.filterMaster==='all' || planOf(clientOf(a.client).plan).master===S.filterMaster);
+  const total=list.length; const shown = S.showAll? list : list.slice(-30).reverse();
+  return `<h1>MT5 accounts</h1><p class="sub">${accounts.length} accounts, each running its own MT5 terminal on our London servers.</p>${filterChips()}
+  <div class="card"><table><tr><th>Account</th><th>Client</th><th>Broker / server</th><th>Symbol</th><th>Lot sizing</th><th class="n">Equity</th><th class="n">Open</th><th>Status</th><th></th></tr>
+  ${shown.map(a=>{ const c=clientOf(a.client), m=masterOfClient(c); return `<tr>
+    <td class="mono">#${a.login}</td><td>${esc(c.name)}</td><td>${a.broker}<div class="dim small">${a.server}</div></td>
+    <td class="mono small">${m.sym} → ${BROKERS[a.broker].map[m.sym]}</td><td class="small">${lotLabel(a)}</td>
+    <td class="n mono">${usd(acctEquity(a))}</td><td class="n">${a.positions.length}</td>
+    <td>${a.status!=='live'?'<span class="tag r">Offline</span>':a.paused?'<span class="tag a">Paused</span>':c.status!=='active'?'<span class="tag">Not approved</span>':'<span class="tag g">Live</span>'}</td>
+    <td class="n"><button class="btn sm" onclick="togglePause('${a.id}')">${a.paused?'Resume':'Pause'}</button></td></tr>`}).join('')}</table>
+  ${total>30?`<div style="text-align:center;margin-top:10px"><button class="btn sm" onclick="S.showAll=!S.showAll;render()">${S.showAll?'Show latest 30':'Show all '+total}</button></div>`:''}</div>`;
+}
+function admPlans(){
+  const pend = clients.filter(c=>c.status==='pending');
+  return `<h1>Plans & approvals</h1><p class="sub">Approve a client after payment and copying starts at once. Copying stops automatically when a plan expires.</p>
+  <div class="card" style="margin-bottom:14px"><h3>Waiting for approval <span class="tag a">${pend.length}</span></h3>
+  ${pend.length?`<table><tr><th>Client</th><th>Plan</th><th class="n">Price</th><th class="n">MT5 accounts</th><th>Signed up</th><th></th></tr>
+  ${pend.map(c=>`<tr class="${c.isMe?'flash':''}"><td><b>${esc(c.name)}</b>${c.isMe?' <span class="tag b">NEW</span>':''}<div class="dim small">${esc(c.mobile)}</div></td><td>${planOf(c.plan).name}</td><td class="n">${inr(planOf(c.plan).price)}</td><td class="n">${accounts.filter(a=>a.client===c.id).length}</td><td class="small">${c.joined.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</td>
+    <td class="n"><button class="btn sm pri" onclick="approve('${c.id}')">Approve</button> <button class="btn sm ghost" onclick="reject('${c.id}')">Reject</button></td></tr>`).join('')}</table>`:'<div class="dim small">No pending approvals.</div>'}
+  </div>
+  <div class="card"><h3>Plans <span class="sp dim small" style="letter-spacing:0;text-transform:none;font-weight:600">sample prices</span></h3><table><tr><th>Plan</th><th>Master</th><th class="n">Price / 30 days</th><th class="n">Active clients</th><th class="n">Revenue / month</th></tr>
+  ${PLANS.map(p=>{ const n=clients.filter(c=>c.plan===p.id && c.status==='active').length; return `<tr><td><b>${p.name}</b></td><td>${masterOf(p.master).name}</td><td class="n">${inr(p.price)}</td><td class="n">${n}</td><td class="n"><b>${inr(n*p.price)}</b></td></tr>`}).join('')}
+  <tr><td colspan="3"><b>Total</b></td><td class="n"><b>${clients.filter(c=>c.status==='active').length}</b></td><td class="n"><b class="g">${inr(PLANS.reduce((s,p)=>s+clients.filter(c=>c.plan===p.id&&c.status==='active').length*p.price,0))}</b></td></tr></table></div>`;
+}
+function logList(n, detail){
+  const list = S.log.slice(0,n);
+  if(!list.length) return `<div class="empty">No copies yet. Use the presenter panel (bottom right) to make a master trade.</div>`;
+  return list.map(e=>{
+    const ms = e.rows.filter(r=>r.ms!=null).map(r=>r.ms);
+    const avg = ms.length? Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0, max = ms.length? Math.max(...ms):0;
+    const doneAll = e.done + e.skipped >= e.total;
+    const st = !doneAll ? '<span class="tag b">Copying…</span>' : e.skipped ? `<span class="tag a">${e.done}/${e.total} done</span>` : '<span class="tag g">Done</span>';
+    return `<div class="log-item ${e.fresh?'newlog':''}">
+      <div class="h" onclick="${detail?`openLog('${e.id}')`:`page('copylog');openLog('${e.id}')`}"><div><div class="t">${esc(e.label)} ${st}</div>
+      <div class="meta">${e.master.name}${e.ticket?` · master #${e.ticket}`:''} · ${e.done}/${e.total} accounts · avg <b>${avg} ms</b> · slowest ${max} ms${e.retried?` · <span class="a">${e.retried} retried</span>`:''}${e.skipped?` · <span class="a">${e.skipped} skipped (paused/offline)</span>`:''}</div></div>
+      <div class="dim small mono" style="margin-left:auto">${hms(e.t)}</div></div>
+      ${detail && S.logOpen===e.id ? `<div class="log-detail">${e.rows.slice().sort((a,b)=>(a.ms??1e9)-(b.ms??1e9)).map(r=>`<div><span class="mono" style="width:110px">#${r.a.login}</span><span style="width:150px">${esc(clientOf(r.a.client).name)}</span><span style="width:80px">${r.a.broker}</span>
+        <span style="width:110px" class="${r.status==='done'?'g':r.status==='retry'?'a':'r'}">${r.status==='done'?'DONE':r.status==='retry'?'RETRYING':r.status.toUpperCase()}</span>
+        <span class="mono">${r.ms!=null?r.ms+' ms':'–'}</span>${r.L?`<span class="dim">delivered ${r.L.delivered} ms · algo ${r.L.algo} ms · broker ${r.L.broker} ms</span>`:''}${r.note?`<span class="a">${r.note}</span>`:''}</div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+function admLog(){
+  return `<h1>Copy log</h1><p class="sub">Every action copied from a master, with the time it took to reach each follower. Click an entry to see every account.</p>
+  <div class="card">${logList(60,true)}</div>`;
+}
+function alertList(n){
+  const list=S.alerts.slice(0,n);
+  if(!list.length) return `<div class="empty">No alerts. Try “News spike” or “Disconnect an account” in the presenter panel.</div>`;
+  const col = {r:'var(--red)',a:'var(--amber)',g:'var(--green)',b:'var(--blue)'};
+  return `<table>${list.map(a=>`<tr><td style="width:70px" class="mono small dim">${hms(a.t)}</td><td><span class="dot" style="background:${col[a.kind]}"></span>${esc(a.text)}</td></tr>`).join('')}</table>`;
+}
+function admAlerts(){
+  return `<h1>Alerts</h1><p class="sub">Problems are sent to your Telegram at once, so you know before the client does.</p>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start">
+    <div class="card"><h3>All alerts</h3>${alertList(60)}</div>
+    <div><div class="tg"><div class="hd"><div class="av">OR</div><div>ORVINUS Alerts Bot<div style="font-size:11px;color:#6c7883;font-weight:400">bot · Telegram</div></div></div>
+      ${S.alerts.length? S.alerts.slice(0,12).map(a=>`<div class="m">${a.kind==='r'?'🔴':a.kind==='a'?'🟠':a.kind==='g'?'🟢':'🔵'} ${esc(a.text)}<div class="tm">${hms(a.t)}</div></div>`).join('') : '<div class="m">No alerts yet.</div>'}
+    </div></div>
+  </div>`;
+}
+function serverMini(){
+  const n = accounts.length, cpu = Math.min(95, Math.round(22 + n*0.12 + (S.news?28:0) + Math.random()*6)), ram = Math.round(n*0.165/64*100*100)/100;
+  return `<table>
+    <tr><td><b>LD4-01</b> <span class="dim small">trading · London</span><div class="bar" style="margin-top:6px"><i style="width:${Math.round(n/250*100)}%"></i></div></td><td class="n">${n} / 250 accounts<div class="dim small">CPU ${cpu}% · RAM ${Math.round(ram)}%</div></td></tr>
+    <tr><td><b>WEB-01</b> <span class="dim small">website & admin</span></td><td class="n"><span class="tag g">Healthy</span></td></tr></table>`;
+}
+function admServers(){
+  const n = accounts.length;
+  const cpu = Math.min(95, Math.round(22 + n*0.12 + (S.news?28:0) + Math.random()*6));
+  const ram = Math.round(n*0.165/64*100);
+  return `<h1>Servers</h1><p class="sub">Every MT5 account runs as its own terminal. A new trading server is added when accounts pass 250.</p>
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="card"><h3>LD4-01 <span class="tag g sp">Online</span></h3><div class="muted small">Trading server · London · 64 GB</div>
+      <div style="margin:14px 0 4px" class="small">Accounts <b>${n}</b> / 250</div><div class="bar"><i style="width:${Math.round(n/250*100)}%"></i></div>
+      <div style="margin:12px 0 4px" class="small">CPU <b>${cpu}%</b></div><div class="bar"><i style="width:${cpu}%;background:${cpu>75?'var(--amber)':'var(--green)'}"></i></div>
+      <div style="margin:12px 0 4px" class="small">RAM <b>${ram}%</b></div><div class="bar"><i style="width:${ram}%"></i></div></div>
+    <div class="card"><h3>Broker ping <span class="dim small sp" style="letter-spacing:0;text-transform:none">simulated</span></h3>
+      <table>${[['Exness',1.2],['XM',0.9],['Vantage',1.6]].map(([b,p])=>`<tr><td>${b}</td><td class="n mono g">${(p+Math.random()*0.4).toFixed(1)} ms</td></tr>`).join('')}</table>
+      <div class="dim small" style="margin-top:10px">Servers sit next to the brokers' trade servers in London.</div></div>
+    <div class="card"><h3>WEB-01 <span class="tag g sp">Online</span></h3><div class="muted small">Website, admin panel, database</div>
+      <div style="margin-top:14px" class="small">Kept apart from trading, so a busy trading server never slows the website.</div></div>
+  </div>
+  <div class="card"><h3>Growth plan</h3><table><tr><th>Clients</th><th class="n">MT5 accounts</th><th class="n">Trading servers</th></tr>
+  ${[[50,150,1],[150,450,2],[300,900,4],[500,1500,6]].map(r=>`<tr><td>${r[0]}${r[0]===50?' <span class="dim small">(today)</span>':''}</td><td class="n">${r[1].toLocaleString('en-IN')}</td><td class="n">${r[2]}</td></tr>`).join('')}</table></div>`;
+}
+function admSymbols(){
+  return `<h1>Symbol presets</h1><p class="sub">Each broker names symbols differently. The right name is set automatically when a client connects. You can edit any preset.</p>
+  <div class="card"><table><tr><th>Master symbol</th>${Object.keys(BROKERS).map(b=>`<th>${b}</th>`).join('')}</tr>
+  ${['XAUUSD','EURUSD'].map(s=>`<tr><td><b class="mono">${s}</b></td>${Object.keys(BROKERS).map(b=>`<td class="mono">${BROKERS[b].map[s]}</td>`).join('')}</tr>`).join('')}</table>
+  <div class="dim small" style="margin-top:10px">Example from the live system: an Exness master trade on XAUUSD is copied to an XM account as GOLD.</div></div>`;
+}
+
+// ===== PRESENTER =====
+function presHTML(){
+  return `<div class="pres ${S.presMin?'min':''}" id="pres">
+    <div class="ph" onclick="S.presMin=!S.presMin;renderPres()"><span class="live" style="padding:2px 8px"><i></i></span><b>PRESENTER CONTROLS</b><span class="dim small" style="margin-left:auto">${S.presMin?'▲ open':'▼ hide'}</span></div>
+    <div class="pb">
+      <div class="lbl">MASTER ACCOUNT</div>
+      <select onchange="selMaster(this.value)">${MASTERS.map(m=>`<option value="${m.id}" ${S.selMaster===m.id?'selected':''}>${m.name} · ${activeFollowers(m.id).length} followers</option>`).join('')}</select>
+      <div class="row"><button class="btn pri" onclick="masterOpen(S.selMaster,'BUY')">Open BUY</button><button class="btn dang" onclick="masterOpen(S.selMaster,'SELL')">Open SELL</button></div>
+      <div class="row"><button class="btn" onclick="masterTrail(S.selMaster)">Trail SL</button><button class="btn" onclick="masterPartial(S.selMaster)">Partial close 50%</button></div>
+      <button class="btn" onclick="masterClose(S.selMaster)">Close all trades</button>
+      <div class="lbl">SCENARIOS</div>
+      <div class="row"><button class="btn" onclick="newsSpike()">News spike</button><button class="btn" onclick="disconnectOne()">Disconnect one</button></div>
+      <div class="row"><button class="btn ${S.auto?'pri':''}" onclick="toggleAuto()">${S.auto?'■ Stop auto':'▶ Auto trading'}</button><button class="btn ghost" onclick="resetDemo()">↺ Reset demo</button></div>
+    </div></div>`;
+}
+
+// keyboard: H hides/shows presenter panel
+document.addEventListener('keydown', e=>{ if(e.target.tagName==='INPUT') return; if(e.key==='h'||e.key==='H'){ S.presMin=!S.presMin; renderPres(); } });
+
+genData();
+render();
+</script>
+</body>
+</html>
